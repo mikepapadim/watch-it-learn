@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch It Learn</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Watch It Learn</h1>
+  <p>Two neural networks learn your picture by heart, in Java on the GPU. All that differs is how their neurons bend.</p>
+</header>
+<main id="main">
+  <figure><figcaption><b>The picture</b><span id="zoomed">scroll to zoom</span></figcaption><canvas id="picture" width="256" height="256"></canvas></figure>
+  <figure><figcaption><b class="waves">Neurons that make waves</b><span id="waves-quality"></span></figcaption><canvas id="waves" width="256" height="256"></canvas></figure>
+  <figure><figcaption><b class="plain">Plain neurons (ReLU)</b><span id="plain-quality"></span></figcaption><canvas id="plain" width="256" height="256"></canvas></figure>
+  <div class="code" id="panel" hidden>
+    <div class="tabs" role="tablist"><button role="tab" data-tab="network" aria-selected="true">Network</button><button role="tab" data-tab="learning" aria-selected="false">Learning</button></div>
+    <pre id="code" tabindex="0"></pre>
+  </div>
+</main>
+<nav>
+  <div class="tools" id="pictures"></div>
+  <div class="tools"><button id="open">Your picture</button><button id="camera" aria-pressed="false">Camera</button><button id="restart">Forget everything</button><button id="pause" aria-pressed="false">Pause</button><button id="show" aria-pressed="false">Show the code</button></div>
+  <input type="file" id="file" accept="image/*" hidden>
+</nav>
+<section>
+  <div class="neurons"><h2>What single neurons see</h2><canvas id="neurons" width="384" height="144"></canvas><p>First layer: plain waves. Second and third: waves of waves, until they fit the picture.</p></div>
+  <div class="curve"><h2>Quality, in decibels</h2><canvas id="curve"></canvas></div>
+</section>
+<div id="server" class="server" aria-live="polite"><b id="server-name">Quarkus</b><span id="server-facts">connecting</span><span id="speed"></span></div>
+<footer>Hokusai, van Gogh and NASA's Apollo 17: public domain. Your pictures stay on this machine. The wave network is <a href="https://arxiv.org/abs/2006.09661">SIREN</a>.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

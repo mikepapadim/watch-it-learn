@@ -1,0 +1,10 @@
+{
+  "catalogs": {},
+  "aliases": {
+    "learn": {
+      "script-ref": "WatchItLearn.java",
+      "description": "Two neural networks learn your picture while you look, in Java on the GPU. Quarkus, jitNN, TornadoVM"
+    }
+  },
+  "templates": {}
+}
