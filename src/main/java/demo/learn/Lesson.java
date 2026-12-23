@@ -7,6 +7,7 @@ import java.util.stream.Stream;
 import ai.beestream.jitnn.F;
 import ai.beestream.jitnn.Grad;
 import ai.beestream.jitnn.Tensor;
+import ai.beestream.jitnn.io.StateDict;
 import ai.beestream.jitnn.nn.optim.Adam;
 
 /** Two networks learn the same picture. Belongs to one thread: jitNN records what a thread computes. */
@@ -22,11 +23,24 @@ final class Lesson implements AutoCloseable {
     private final Network plain = new Network(false, 0);
     private final List<Tensor> weights = Stream.concat(waves.parameters().stream(), plain.parameters().stream()).toList();
     private final SplittableRandom random = new SplittableRandom(7);
-    private Adam optimizer = new Adam(weights, RATE);
+    private final Adam optimizer = new Adam(weights, RATE);
+    private final StateDict fresh = copy(optimizer.stateDict()); // before the first step
     private float[] picture = new float[3 * SIDE * SIDE];
     private int steps;
     private float wavesError = 1;
     private float plainError = 1;
+
+    /** A state that later steps do not change: that of the optimizer shares its memory. */
+    private static StateDict copy(StateDict state) {
+        var copy = new StateDict();
+        for (String name : state.tensorNames()) {
+            copy.put(name, Tensor.of(state.tensor(name).toFloatArray(), state.shape(name)));
+        }
+        for (String name : state.valueNames()) {
+            copy.put(name, state.value(name));
+        }
+        return copy;
+    }
 
     /** @param colours red, green and blue of each pixel, a byte each @param forget starts from nothing */
     void show(byte[] colours, boolean forget) {
@@ -41,10 +55,13 @@ final class Lesson implements AutoCloseable {
     }
 
     void restart() {
-        long seed = random.nextLong();
+        restart(random.nextLong());
+    }
+
+    void restart(long seed) {
         waves.restart(seed);
         plain.restart(seed);
-        optimizer = new Adam(weights, RATE);
+        optimizer.loadStateDict(fresh); // a new optimizer would need a new plan for the GPU
         steps = 0;
         wavesError = plainError = 1;
     }

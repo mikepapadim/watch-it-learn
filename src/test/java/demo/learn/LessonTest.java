@@ -78,6 +78,25 @@ class LessonTest {
         }
     }
 
+    /** Nothing of the first lesson may help or hurt the next one. */
+    @Test
+    void aRestartIsAsGoodAsNew() throws IOException {
+        try (var lesson = new Lesson()) {
+            lesson.show(picture("wave"), true);
+            var results = new double[3];
+            for (int r = 0; r < results.length; r++) {
+                lesson.restart(5);
+                for (int i = 0; i < 200; i++) {
+                    lesson.learn();
+                }
+                results[r] = lesson.wavesQuality();
+            }
+            System.out.printf("three lessons from the same start: %.2f, %.2f, %.2f dB%n", results[0], results[1], results[2]);
+            assertEquals(results[0], results[1], 0.5);
+            assertEquals(results[0], results[2], 0.5);
+        }
+    }
+
     @Test
     void theGpuAgreesWithPlainJava() throws IOException {
         byte[] picture = picture("wave");

@@ -18,7 +18,7 @@ unset TORNADOVM_HOME
       If it says CPU, or reports an error, stop here and report it. Ctrl+C stops the server.
 - [ ] **2. It works.** Open http://localhost:8089. The left network turns from a blur into the Great Wave; its quality passes 25 dB and keeps
       rising. Scroll to zoom. Drop a photo on the page. Press Camera and allow it: the network follows what the camera sees. "NaN dB" or a grey picture is a failure.
-- [ ] **3. The tests pass.** `./mvnw package`: 4 tests, 0 failures. One of them compares the GPU with plain Java.
+- [ ] **3. The tests pass.** `./mvnw package`: 5 tests, 0 failures. One of them compares the GPU with plain Java.
 - [ ] **4. JBang works.** `jbang learn`, then step 2 again.
 - [ ] **5. Leyden works.** `./run.sh --rebuild` prints `Recording the AOT cache, once`, then starts. Stop it and run `./run.sh`: it starts without
       recording. There must be no `[error][aot]` line.
