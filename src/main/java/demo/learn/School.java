@@ -32,6 +32,7 @@ public class School {
 
     private final ConcurrentLinkedQueue<Consumer<Lesson>> wishes = new ConcurrentLinkedQueue<>();
     private final CopyOnWriteArraySet<Consumer<byte[]>> watching = new CopyOnWriteArraySet<>();
+    private volatile long gpuMillis;
     private volatile Status status = new Status(false, "", "", 0, 0, 0);
     private volatile View view = new View(0, 0, 1);
     private volatile boolean paused;
@@ -65,6 +66,7 @@ public class School {
             look(lesson, 0);
             lesson.restart();
             String device = JitnnRuntime.backend() != Backend.TORNADO ? "CPU, slowly: jitNN found no GPU" : JitnnRuntime.onMetal() ? "GPU (Metal)" : JitnnRuntime.onCuda() ? "GPU (CUDA)" : "GPU";
+            gpuMillis = Start.millis();
             LOG.infof("the networks are on the %s after %d ms", device, (System.nanoTime() - begin) / 1_000_000);
             double millis = 0;
             int looks = 0;
@@ -129,6 +131,11 @@ public class School {
 
     void leave(Consumer<byte[]> page) {
         watching.remove(page);
+    }
+
+    /** From the start of the JVM to the first result of the network; 0 until then. */
+    long gpuMillis() {
+        return gpuMillis;
     }
 
     Status status() {

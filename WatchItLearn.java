@@ -14,6 +14,7 @@
 //DEPS io.github.beehive-lab:tornado-mlx:8.3.1-jdk22plus
 //SOURCES src/main/java/demo/learn/Lesson.java
 //SOURCES src/main/java/demo/learn/Main.java
+//SOURCES src/main/java/demo/learn/Start.java
 //SOURCES src/main/java/demo/learn/Network.java
 //SOURCES src/main/java/demo/learn/SchoolApi.java
 //SOURCES src/main/java/demo/learn/School.java

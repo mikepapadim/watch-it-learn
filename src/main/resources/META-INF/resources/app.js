@@ -92,13 +92,21 @@ toggle('pause', on => send(`pause ${on ? 1 : 0}`));
 $('restart').onclick = () => send('restart');
 
 let begun = false;
+// how this start went; the GPU's part comes a little later
+let started = false;
+async function facts() {
+  const server = await (await fetch('/api/server')).json(), s = ms => (ms / 1000).toFixed(2);
+  started = server.gpuMillis > 0;
+  $('server-facts').textContent = `Java ${server.java}, page after ${s(server.startMillis)} s, ${started ? `GPU after ${s(server.gpuMillis)} s` : 'GPU starting'}, ${server.aotCache ? 'with' : 'without'} Leyden AOT cache`;
+  return server;
+}
+
 function connect() {
   socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/lesson`);
   socket.binaryType = 'arraybuffer';
   socket.onopen = async () => {
-    const {version, java, startMillis, pid} = await (await fetch('/api/server')).json();
+    const {version} = await facts();
     $('server').className = 'server'; $('server-name').textContent = `Quarkus ${version} is running`;
-    $('server-facts').textContent = `Java ${java}, started in ${(startMillis / 1000).toFixed(2)} s, process ${pid}`;
     if (!begun) { begun = true; learn('pictures/wave.jpg'); } else teach(false);
   };
   socket.onmessage = ({data}) => { newest = data; };
@@ -108,6 +116,7 @@ connect();
 setInterval(async () => {
   if (socket.readyState !== WebSocket.OPEN) return;
   try {
+    if (!started) await facts();
     const s = await (await fetch('/api/status')).json();
     $('speed').textContent = s.problem ? `It cannot run here: ${s.problem}` : !s.ready ? 'Loading the networks' : `2 x ${s.parameters.toLocaleString('en')} weights, ${s.millis.toFixed(1)} ms a step on the ${s.device}`;
   } catch { /* the socket tells when the server is gone */ }

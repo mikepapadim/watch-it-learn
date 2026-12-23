@@ -1,7 +1,6 @@
 package demo.learn;
 
 import java.io.IOException;
-import java.lang.management.ManagementFactory;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
@@ -21,7 +20,7 @@ import org.jboss.logging.Logger;
 @Path("/api")
 public class SchoolApi {
 
-    public record Server(String version, int java, long pid, long startMillis) {
+    public record Server(String version, int java, long pid, long startMillis, long gpuMillis, boolean aotCache) {
     }
 
     private static volatile long startMillis;
@@ -33,7 +32,7 @@ public class SchoolApi {
     int port;
 
     void started(@Observes StartupEvent event) {
-        startMillis = System.currentTimeMillis() - ManagementFactory.getRuntimeMXBean().getStartTime();
+        startMillis = Start.millis();
         var log = Logger.getLogger("Quarkus");
         log.infof("Quarkus %s is running on Java %d, started in %d ms", server().version(), server().java(), startMillis);
         log.infof("open http://localhost:%d", port);
@@ -42,7 +41,7 @@ public class SchoolApi {
     @GET
     @Path("/server")
     public Server server() {
-        return new Server(Quarkus.class.getPackage().getImplementationVersion(), Runtime.version().feature(), ProcessHandle.current().pid(), startMillis);
+        return new Server(Quarkus.class.getPackage().getImplementationVersion(), Runtime.version().feature(), ProcessHandle.current().pid(), startMillis, school.gpuMillis(), Start.AOT_CACHE);
     }
 
     @GET
